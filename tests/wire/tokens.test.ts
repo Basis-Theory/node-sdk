@@ -244,6 +244,7 @@ describe("TokensClient", () => {
                 deduplication_behavior: "deduplication_behavior",
                 network_token_ids: ["network_token_ids"],
                 decrypted_payload: true,
+                decryption_failed: true,
             },
         };
 
@@ -380,6 +381,7 @@ describe("TokensClient", () => {
                 deduplicationBehavior: "deduplication_behavior",
                 networkTokenIds: ["network_token_ids"],
                 decryptedPayload: true,
+                decryptionFailed: true,
             },
         });
     });

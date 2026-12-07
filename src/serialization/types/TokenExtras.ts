@@ -18,6 +18,7 @@ export const TokenExtras: core.serialization.ObjectSchema<serializers.TokenExtra
             core.serialization.list(core.serialization.string()).optional(),
         ),
         decryptedPayload: core.serialization.property("decrypted_payload", core.serialization.boolean().optional()),
+        decryptionFailed: core.serialization.property("decryption_failed", core.serialization.boolean().optional()),
     });
 
 export declare namespace TokenExtras {
@@ -27,5 +28,6 @@ export declare namespace TokenExtras {
         deduplication_behavior?: string | null;
         network_token_ids?: string[] | null;
         decrypted_payload?: boolean | null;
+        decryption_failed?: boolean | null;
     }
 }

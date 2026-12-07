@@ -29,7 +29,7 @@
             "@semantic-release/release-notes-generator": "^11.0.7"
         }
     },
-    "originGitCommit": "1052cb473bd944abd56bc61965fe783fd0f3a814",
+    "originGitCommit": "1a251c32c216e857312bc666cfe63d8a7604e6da",
     "originGitCommitIsDirty": false,
     "invokedBy": "ci",
     "requestedVersion": "0.0.1",

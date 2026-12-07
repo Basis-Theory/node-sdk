@@ -8,4 +8,5 @@ export interface TokenExtras {
     deduplicationBehavior?: string;
     networkTokenIds?: string[];
     decryptedPayload?: boolean;
+    decryptionFailed?: boolean;
 }
