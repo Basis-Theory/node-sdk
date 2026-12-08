@@ -483,9 +483,10 @@ describe('Reactors', () => {
 describe('Tokens', () => {
     it('should create and update', async () => {
         const client = getPrivateClient();
+        const data = "Sensitive Value " + randomUUID();
         const token = await client.tokens.create({
             type: "token",
-            data: "Sensitive Value",
+            data,
             mask: "{{ data | reveal_last: 4 }}",
             containers: ["/general/high/"],
             metadata: {
@@ -493,23 +494,46 @@ describe('Tokens', () => {
             },
             searchIndexes: ["{{ data }}", "{{ data | last4 }}"],
             fingerprintExpression: "{{ data }}",
-            deduplicateToken: true,
+            deduplicateToken: false,
             expiresAt: "8/26/2030 7:23:57 PM -07:00",
         }
         );
         expect(token.id).toBeDefined();
 
-        const updateToken = await client.tokens.update(token.id!, {
-            data: "Sensitive Value",
-            mask: "{{ data | reveal_last: 4 }}",
-            metadata: {
-                nonSensitiveField: "Non-Sensitive Value",
-            },
-            searchIndexes: ["{{ data }}", "{{ data | last4 }}"],
+        try {
+            const updateToken = await client.tokens.update(token.id!, {
+                data,
+                mask: "{{ data | reveal_last: 4 }}",
+                metadata: {
+                    nonSensitiveField: "Non-Sensitive Value",
+                },
+                searchIndexes: ["{{ data }}", "{{ data | last4 }}"],
+                fingerprintExpression: "{{ data }}",
+            });
+            expect(updateToken.id).toBe(token.id);
+        } finally {
+            await safeDelete("token " + token.id, () => client.tokens.delete(token.id!));
+        }
+    })
+
+    it('should deduplicate', async () => {
+        const client = getPrivateClient();
+        const request = {
+            type: "token",
+            data: "Sensitive Value " + randomUUID(),
             fingerprintExpression: "{{ data }}",
             deduplicateToken: true,
-        });
-        expect(updateToken.id).toBe(token.id);
+        };
+
+        const token = await client.tokens.create(request);
+        expect(token.id).toBeDefined();
+
+        try {
+            const duplicate = await client.tokens.create(request);
+            expect(duplicate.id).toBe(token.id);
+        } finally {
+            await safeDelete("token " + token.id, () => client.tokens.delete(token.id!));
+        }
     })
 });
 
