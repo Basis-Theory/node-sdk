@@ -129,15 +129,38 @@ describe("CertificatesClient", () => {
             environment: server.baseUrl,
         });
 
+        const rawResponseBody = {
+            id: "id",
+            tenant_id: "tenant_id",
+            domain: "domain",
+            merchant_certificate_expiration_date: "2024-01-15T09:30:00Z",
+            merchant_certificate_fingerprint: "merchant_certificate_fingerprint",
+            payment_processor_certificate_expiration_date: "2024-01-15T09:30:00Z",
+            payment_processor_certificate_fingerprint: "payment_processor_certificate_fingerprint",
+            created_by: "created_by",
+            created_at: "2024-01-15T09:30:00Z",
+        };
+
         server
             .mockEndpoint()
             .delete("/apple-pay/merchant-registration/merchantId/certificates/id")
             .respondWith()
             .statusCode(200)
+            .jsonBody(rawResponseBody)
             .build();
 
         const response = await client.applePay.merchant.certificates.delete("merchantId", "id");
-        expect(response).toEqual(undefined);
+        expect(response).toEqual({
+            id: "id",
+            tenantId: "tenant_id",
+            domain: "domain",
+            merchantCertificateExpirationDate: new Date("2024-01-15T09:30:00.000Z"),
+            merchantCertificateFingerprint: "merchant_certificate_fingerprint",
+            paymentProcessorCertificateExpirationDate: new Date("2024-01-15T09:30:00.000Z"),
+            paymentProcessorCertificateFingerprint: "payment_processor_certificate_fingerprint",
+            createdBy: "created_by",
+            createdAt: new Date("2024-01-15T09:30:00.000Z"),
+        });
     });
 
     test("delete (2)", async () => {
@@ -209,6 +232,166 @@ describe("CertificatesClient", () => {
 
         await expect(async () => {
             return await client.applePay.merchant.certificates.delete("merchantId", "id");
+        }).rejects.toThrow(BasisTheory.NotFoundError);
+    });
+
+    test("list (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            pagination: { page_size: 1, next: "next" },
+            data: [
+                {
+                    id: "id",
+                    tenant_id: "tenant_id",
+                    domain: "domain",
+                    merchant_certificate_expiration_date: "2024-01-15T09:30:00Z",
+                    merchant_certificate_fingerprint: "merchant_certificate_fingerprint",
+                    payment_processor_certificate_expiration_date: "2024-01-15T09:30:00Z",
+                    payment_processor_certificate_fingerprint: "payment_processor_certificate_fingerprint",
+                    created_by: "created_by",
+                    created_at: "2024-01-15T09:30:00Z",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint({ once: false })
+            .get("/apple-pay/merchant-registration/merchantId/certificates")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const expected = {
+            pagination: {
+                pageSize: 1,
+                next: "next",
+            },
+            data: [
+                {
+                    id: "id",
+                    tenantId: "tenant_id",
+                    domain: "domain",
+                    merchantCertificateExpirationDate: new Date("2024-01-15T09:30:00.000Z"),
+                    merchantCertificateFingerprint: "merchant_certificate_fingerprint",
+                    paymentProcessorCertificateExpirationDate: new Date("2024-01-15T09:30:00.000Z"),
+                    paymentProcessorCertificateFingerprint: "payment_processor_certificate_fingerprint",
+                    createdBy: "created_by",
+                    createdAt: new Date("2024-01-15T09:30:00.000Z"),
+                },
+            ],
+        };
+        const page = await client.applePay.merchant.certificates.list("merchantId", {
+            start: "start",
+            size: 1,
+        });
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
+    });
+
+    test("list (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/apple-pay/merchant-registration/merchantId/certificates")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.certificates.list("merchantId");
+        }).rejects.toThrow(BasisTheory.BadRequestError);
+    });
+
+    test("list (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/apple-pay/merchant-registration/merchantId/certificates")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.certificates.list("merchantId");
+        }).rejects.toThrow(BasisTheory.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/apple-pay/merchant-registration/merchantId/certificates")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.certificates.list("merchantId");
+        }).rejects.toThrow(BasisTheory.ForbiddenError);
+    });
+
+    test("list (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/apple-pay/merchant-registration/merchantId/certificates")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.certificates.list("merchantId");
         }).rejects.toThrow(BasisTheory.NotFoundError);
     });
 
@@ -344,5 +527,61 @@ describe("CertificatesClient", () => {
                 paymentProcessorCertificatePassword: "x",
             });
         }).rejects.toThrow(BasisTheory.NotFoundError);
+    });
+
+    test("create (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { payment_processor_certificate_data: "x", payment_processor_certificate_password: "x" };
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/apple-pay/merchant-registration/merchantId/certificates")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.certificates.create("merchantId", {
+                paymentProcessorCertificateData: "x",
+                paymentProcessorCertificatePassword: "x",
+            });
+        }).rejects.toThrow(BasisTheory.ConflictError);
+    });
+
+    test("create (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { payment_processor_certificate_data: "x", payment_processor_certificate_password: "x" };
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/apple-pay/merchant-registration/merchantId/certificates")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.certificates.create("merchantId", {
+                paymentProcessorCertificateData: "x",
+                paymentProcessorCertificatePassword: "x",
+            });
+        }).rejects.toThrow(BasisTheory.UnprocessableEntityError);
     });
 });

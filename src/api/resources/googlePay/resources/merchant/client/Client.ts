@@ -141,14 +141,17 @@ export class MerchantClient {
      * @example
      *     await client.googlePay.merchant.delete("id")
      */
-    public delete(id: string, requestOptions?: MerchantClient.RequestOptions): core.HttpResponsePromise<void> {
+    public delete(
+        id: string,
+        requestOptions?: MerchantClient.RequestOptions,
+    ): core.HttpResponsePromise<BasisTheory.GooglePayMerchant> {
         return core.HttpResponsePromise.fromPromise(this.__delete(id, requestOptions));
     }
 
     private async __delete(
         id: string,
         requestOptions?: MerchantClient.RequestOptions,
-    ): Promise<core.WithRawResponse<void>> {
+    ): Promise<core.WithRawResponse<BasisTheory.GooglePayMerchant>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -173,7 +176,16 @@ export class MerchantClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: undefined, rawResponse: _response.rawResponse };
+            return {
+                data: serializers.GooglePayMerchant.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
