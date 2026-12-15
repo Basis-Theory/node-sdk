@@ -14,7 +14,7 @@ describe("SessionClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = {};
-        const rawResponseBody = "string";
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -26,7 +26,9 @@ describe("SessionClient", () => {
             .build();
 
         const response = await client.applePay.session.create();
-        expect(response).toEqual("string");
+        expect(response).toEqual({
+            key: "value",
+        });
     });
 
     test("create (2)", async () => {
@@ -127,5 +129,30 @@ describe("SessionClient", () => {
         await expect(async () => {
             return await client.applePay.session.create();
         }).rejects.toThrow(BasisTheory.UnprocessableEntityError);
+    });
+
+    test("create (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/apple-pay/session")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.session.create();
+        }).rejects.toThrow(BasisTheory.ServiceUnavailableError);
     });
 });

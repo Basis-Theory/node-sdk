@@ -121,10 +121,30 @@ describe("MerchantClient", () => {
             environment: server.baseUrl,
         });
 
-        server.mockEndpoint().delete("/google-pay/merchant-registration/id").respondWith().statusCode(200).build();
+        const rawResponseBody = {
+            id: "id",
+            tenant_id: "tenant_id",
+            merchant_identifier: "merchant_identifier",
+            created_by: "created_by",
+            created_at: "2024-01-15T09:30:00Z",
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/google-pay/merchant-registration/id")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
 
         const response = await client.googlePay.merchant.delete("id");
-        expect(response).toEqual(undefined);
+        expect(response).toEqual({
+            id: "id",
+            tenantId: "tenant_id",
+            merchantIdentifier: "merchant_identifier",
+            createdBy: "created_by",
+            createdAt: new Date("2024-01-15T09:30:00.000Z"),
+        });
     });
 
     test("delete (2)", async () => {

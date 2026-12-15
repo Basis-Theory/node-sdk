@@ -5862,7 +5862,7 @@ await client.applePay.merchant.get("id");
 </dl>
 </details>
 
-<details><summary><code>client.applePay.merchant.<a href="/src/api/resources/applePay/resources/merchant/client/Client.ts">delete</a>(id) -> void</code></summary>
+<details><summary><code>client.applePay.merchant.<a href="/src/api/resources/applePay/resources/merchant/client/Client.ts">delete</a>(id) -> BasisTheory.ApplePayMerchant</code></summary>
 <dl>
 <dd>
 
@@ -5892,6 +5892,73 @@ await client.applePay.merchant.delete("id");
 <dd>
 
 **id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MerchantClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.applePay.merchant.<a href="/src/api/resources/applePay/resources/merchant/client/Client.ts">list</a>({ ...params }) -> core.Page&lt;BasisTheory.ApplePayMerchant, BasisTheory.ApplePayMerchantApplePayMerchantListResponse&gt;</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const pageableResponse = await client.applePay.merchant.list({
+    start: "start",
+    size: 1
+});
+for await (const item of pageableResponse) {
+    console.log(item);
+}
+
+// Or you can manually iterate page-by-page
+let page = await client.applePay.merchant.list({
+    start: "start",
+    size: 1
+});
+while (page.hasNextPage()) {
+    page = page.getNextPage();
+}
+
+// You can also access the underlying response
+const response = page.response;
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `BasisTheory.applePay.MerchantListRequest` 
     
 </dd>
 </dl>
@@ -6154,7 +6221,7 @@ await client.applePay.domain.registerAll();
 </details>
 
 ## ApplePay Session
-<details><summary><code>client.applePay.session.<a href="/src/api/resources/applePay/resources/session/client/Client.ts">create</a>({ ...params }) -> string</code></summary>
+<details><summary><code>client.applePay.session.<a href="/src/api/resources/applePay/resources/session/client/Client.ts">create</a>({ ...params }) -> unknown</code></summary>
 <dl>
 <dd>
 
@@ -6261,7 +6328,7 @@ await client.applePay.merchant.certificates.get("merchantId", "id");
 </dl>
 </details>
 
-<details><summary><code>client.applePay.merchant.certificates.<a href="/src/api/resources/applePay/resources/merchant/resources/certificates/client/Client.ts">delete</a>(merchantId, id) -> void</code></summary>
+<details><summary><code>client.applePay.merchant.certificates.<a href="/src/api/resources/applePay/resources/merchant/resources/certificates/client/Client.ts">delete</a>(merchantId, id) -> BasisTheory.ApplePayMerchantCertificates</code></summary>
 <dl>
 <dd>
 
@@ -6299,6 +6366,81 @@ await client.applePay.merchant.certificates.delete("merchantId", "id");
 <dd>
 
 **id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CertificatesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.applePay.merchant.certificates.<a href="/src/api/resources/applePay/resources/merchant/resources/certificates/client/Client.ts">list</a>(merchantId, { ...params }) -> core.Page&lt;BasisTheory.ApplePayMerchantCertificates, BasisTheory.ApplePayMerchantCertificatesApplePayMerchantListResponse&gt;</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const pageableResponse = await client.applePay.merchant.certificates.list("merchantId", {
+    start: "start",
+    size: 1
+});
+for await (const item of pageableResponse) {
+    console.log(item);
+}
+
+// Or you can manually iterate page-by-page
+let page = await client.applePay.merchant.certificates.list("merchantId", {
+    start: "start",
+    size: 1
+});
+while (page.hasNextPage()) {
+    page = page.getNextPage();
+}
+
+// You can also access the underlying response
+const response = page.response;
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**merchantId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `BasisTheory.applePay.merchant.CertificatesListRequest` 
     
 </dd>
 </dl>
@@ -6478,7 +6620,7 @@ await client.googlePay.merchant.get("id");
 </dl>
 </details>
 
-<details><summary><code>client.googlePay.merchant.<a href="/src/api/resources/googlePay/resources/merchant/client/Client.ts">delete</a>(id) -> void</code></summary>
+<details><summary><code>client.googlePay.merchant.<a href="/src/api/resources/googlePay/resources/merchant/client/Client.ts">delete</a>(id) -> BasisTheory.GooglePayMerchant</code></summary>
 <dl>
 <dd>
 
@@ -6634,7 +6776,7 @@ await client.googlePay.merchant.certificates.get("merchantId", "id");
 </dl>
 </details>
 
-<details><summary><code>client.googlePay.merchant.certificates.<a href="/src/api/resources/googlePay/resources/merchant/resources/certificates/client/Client.ts">delete</a>(merchantId, id) -> void</code></summary>
+<details><summary><code>client.googlePay.merchant.certificates.<a href="/src/api/resources/googlePay/resources/merchant/resources/certificates/client/Client.ts">delete</a>(merchantId, id) -> BasisTheory.GooglePayMerchantCertificates</code></summary>
 <dl>
 <dd>
 

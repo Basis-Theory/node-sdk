@@ -146,7 +146,7 @@ export class CertificatesClient {
         merchantId: string,
         id: string,
         requestOptions?: CertificatesClient.RequestOptions,
-    ): core.HttpResponsePromise<void> {
+    ): core.HttpResponsePromise<BasisTheory.GooglePayMerchantCertificates> {
         return core.HttpResponsePromise.fromPromise(this.__delete(merchantId, id, requestOptions));
     }
 
@@ -154,7 +154,7 @@ export class CertificatesClient {
         merchantId: string,
         id: string,
         requestOptions?: CertificatesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<void>> {
+    ): Promise<core.WithRawResponse<BasisTheory.GooglePayMerchantCertificates>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -179,7 +179,16 @@ export class CertificatesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: undefined, rawResponse: _response.rawResponse };
+            return {
+                data: serializers.GooglePayMerchantCertificates.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -233,6 +242,8 @@ export class CertificatesClient {
      * @throws {@link BasisTheory.UnauthorizedError}
      * @throws {@link BasisTheory.ForbiddenError}
      * @throws {@link BasisTheory.NotFoundError}
+     * @throws {@link BasisTheory.ConflictError}
+     * @throws {@link BasisTheory.UnprocessableEntityError}
      *
      * @example
      *     await client.googlePay.merchant.certificates.create("merchantId")
@@ -318,6 +329,28 @@ export class CertificatesClient {
                     );
                 case 404:
                     throw new BasisTheory.NotFoundError(_response.error.body, _response.rawResponse);
+                case 409:
+                    throw new BasisTheory.ConflictError(
+                        serializers.ProblemDetails.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new BasisTheory.UnprocessableEntityError(
+                        serializers.ProblemDetails.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.BasisTheoryError({
                         statusCode: _response.error.statusCode,

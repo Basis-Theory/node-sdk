@@ -146,7 +146,7 @@ export class CertificatesClient {
         merchantId: string,
         id: string,
         requestOptions?: CertificatesClient.RequestOptions,
-    ): core.HttpResponsePromise<void> {
+    ): core.HttpResponsePromise<BasisTheory.ApplePayMerchantCertificates> {
         return core.HttpResponsePromise.fromPromise(this.__delete(merchantId, id, requestOptions));
     }
 
@@ -154,7 +154,7 @@ export class CertificatesClient {
         merchantId: string,
         id: string,
         requestOptions?: CertificatesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<void>> {
+    ): Promise<core.WithRawResponse<BasisTheory.ApplePayMerchantCertificates>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -179,7 +179,16 @@ export class CertificatesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: undefined, rawResponse: _response.rawResponse };
+            return {
+                data: serializers.ApplePayMerchantCertificates.parseOrThrow(_response.body, {
+                    unrecognizedObjectKeys: "passthrough",
+                    allowUnrecognizedUnionMembers: true,
+                    allowUnrecognizedEnumValues: true,
+                    skipValidation: true,
+                    breadcrumbsPrefix: ["response"],
+                }),
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -227,12 +236,163 @@ export class CertificatesClient {
 
     /**
      * @param {string} merchantId
+     * @param {BasisTheory.applePay.merchant.CertificatesListRequest} request
+     * @param {CertificatesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link BasisTheory.BadRequestError}
+     * @throws {@link BasisTheory.UnauthorizedError}
+     * @throws {@link BasisTheory.ForbiddenError}
+     * @throws {@link BasisTheory.NotFoundError}
+     *
+     * @example
+     *     await client.applePay.merchant.certificates.list("merchantId", {
+     *         start: "start",
+     *         size: 1
+     *     })
+     */
+    public async list(
+        merchantId: string,
+        request: BasisTheory.applePay.merchant.CertificatesListRequest = {},
+        requestOptions?: CertificatesClient.RequestOptions,
+    ): Promise<
+        core.Page<
+            BasisTheory.ApplePayMerchantCertificates,
+            BasisTheory.ApplePayMerchantCertificatesApplePayMerchantListResponse
+        >
+    > {
+        const list = core.HttpResponsePromise.interceptFunction(
+            async (
+                request: BasisTheory.applePay.merchant.CertificatesListRequest,
+            ): Promise<core.WithRawResponse<BasisTheory.ApplePayMerchantCertificatesApplePayMerchantListResponse>> => {
+                const { start, size } = request;
+                const _queryParams: Record<string, unknown> = {
+                    start,
+                    size,
+                };
+                const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+                const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+                    _authRequest.headers,
+                    this._options?.headers,
+                    mergeOnlyDefinedHeaders({
+                        "BT-TRACE-ID": requestOptions?.correlationId ?? this._options?.correlationId,
+                    }),
+                    requestOptions?.headers,
+                );
+                const _response = await (this._options.fetcher ?? core.fetcher)({
+                    url: core.url.join(
+                        (await core.Supplier.get(this._options.baseUrl)) ??
+                            (await core.Supplier.get(this._options.environment)) ??
+                            environments.BasisTheoryEnvironment.Default,
+                        `apple-pay/merchant-registration/${core.url.encodePathParam(merchantId)}/certificates`,
+                    ),
+                    method: "GET",
+                    headers: _headers,
+                    queryString: core.url
+                        .queryBuilder()
+                        .addMany(_queryParams)
+                        .mergeAdditional(requestOptions?.queryParams)
+                        .build(),
+                    timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+                    maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+                    abortSignal: requestOptions?.abortSignal,
+                    fetchFn: this._options?.fetch,
+                    logging: this._options.logging,
+                });
+                if (_response.ok) {
+                    return {
+                        data: serializers.ApplePayMerchantCertificatesApplePayMerchantListResponse.parseOrThrow(
+                            _response.body,
+                            {
+                                unrecognizedObjectKeys: "passthrough",
+                                allowUnrecognizedUnionMembers: true,
+                                allowUnrecognizedEnumValues: true,
+                                skipValidation: true,
+                                breadcrumbsPrefix: ["response"],
+                            },
+                        ),
+                        rawResponse: _response.rawResponse,
+                    };
+                }
+                if (_response.error.reason === "status-code") {
+                    switch (_response.error.statusCode) {
+                        case 400:
+                            throw new BasisTheory.BadRequestError(
+                                serializers.ValidationProblemDetails.parseOrThrow(_response.error.body, {
+                                    unrecognizedObjectKeys: "passthrough",
+                                    allowUnrecognizedUnionMembers: true,
+                                    allowUnrecognizedEnumValues: true,
+                                    skipValidation: true,
+                                    breadcrumbsPrefix: ["response"],
+                                }),
+                                _response.rawResponse,
+                            );
+                        case 401:
+                            throw new BasisTheory.UnauthorizedError(
+                                serializers.ProblemDetails.parseOrThrow(_response.error.body, {
+                                    unrecognizedObjectKeys: "passthrough",
+                                    allowUnrecognizedUnionMembers: true,
+                                    allowUnrecognizedEnumValues: true,
+                                    skipValidation: true,
+                                    breadcrumbsPrefix: ["response"],
+                                }),
+                                _response.rawResponse,
+                            );
+                        case 403:
+                            throw new BasisTheory.ForbiddenError(
+                                serializers.ProblemDetails.parseOrThrow(_response.error.body, {
+                                    unrecognizedObjectKeys: "passthrough",
+                                    allowUnrecognizedUnionMembers: true,
+                                    allowUnrecognizedEnumValues: true,
+                                    skipValidation: true,
+                                    breadcrumbsPrefix: ["response"],
+                                }),
+                                _response.rawResponse,
+                            );
+                        case 404:
+                            throw new BasisTheory.NotFoundError(_response.error.body, _response.rawResponse);
+                        default:
+                            throw new errors.BasisTheoryError({
+                                statusCode: _response.error.statusCode,
+                                body: _response.error.body,
+                                rawResponse: _response.rawResponse,
+                            });
+                    }
+                }
+                return handleNonStatusCodeError(
+                    _response.error,
+                    _response.rawResponse,
+                    "GET",
+                    "/apple-pay/merchant-registration/{merchantId}/certificates",
+                );
+            },
+        );
+        const dataWithRawResponse = await list(request).withRawResponse();
+        return new core.Page<
+            BasisTheory.ApplePayMerchantCertificates,
+            BasisTheory.ApplePayMerchantCertificatesApplePayMerchantListResponse
+        >({
+            response: dataWithRawResponse.data,
+            rawResponse: dataWithRawResponse.rawResponse,
+            hasNextPage: (response) =>
+                response?.pagination?.next != null &&
+                !(typeof response?.pagination?.next === "string" && response?.pagination?.next === ""),
+            getItems: (response) => response?.data ?? [],
+            loadPage: (response) => {
+                return list(core.setObjectProperty(request, "start", response?.pagination?.next));
+            },
+        });
+    }
+
+    /**
+     * @param {string} merchantId
      * @param {BasisTheory.applePay.merchant.ApplePayMerchantCertificatesRegisterRequest} request
      * @param {CertificatesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link BasisTheory.UnauthorizedError}
      * @throws {@link BasisTheory.ForbiddenError}
      * @throws {@link BasisTheory.NotFoundError}
+     * @throws {@link BasisTheory.ConflictError}
+     * @throws {@link BasisTheory.UnprocessableEntityError}
      *
      * @example
      *     await client.applePay.merchant.certificates.create("merchantId", {
@@ -321,6 +481,28 @@ export class CertificatesClient {
                     );
                 case 404:
                     throw new BasisTheory.NotFoundError(_response.error.body, _response.rawResponse);
+                case 409:
+                    throw new BasisTheory.ConflictError(
+                        serializers.ProblemDetails.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new BasisTheory.UnprocessableEntityError(
+                        serializers.ProblemDetails.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.BasisTheoryError({
                         statusCode: _response.error.statusCode,
