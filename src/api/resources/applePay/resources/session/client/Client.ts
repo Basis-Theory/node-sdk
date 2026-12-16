@@ -31,6 +31,7 @@ export class SessionClient {
      * @throws {@link BasisTheory.UnauthorizedError}
      * @throws {@link BasisTheory.ForbiddenError}
      * @throws {@link BasisTheory.UnprocessableEntityError}
+     * @throws {@link BasisTheory.ServiceUnavailableError}
      *
      * @example
      *     await client.applePay.session.create()
@@ -38,14 +39,14 @@ export class SessionClient {
     public create(
         request: BasisTheory.applePay.ApplePaySessionRequest = {},
         requestOptions?: SessionClient.RequestOptions,
-    ): core.HttpResponsePromise<string> {
+    ): core.HttpResponsePromise<Record<string, unknown>> {
         return core.HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
     }
 
     private async __create(
         request: BasisTheory.applePay.ApplePaySessionRequest = {},
         requestOptions?: SessionClient.RequestOptions,
-    ): Promise<core.WithRawResponse<string>> {
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -125,6 +126,17 @@ export class SessionClient {
                     );
                 case 422:
                     throw new BasisTheory.UnprocessableEntityError(
+                        serializers.ProblemDetails.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new BasisTheory.ServiceUnavailableError(
                         serializers.ProblemDetails.parseOrThrow(_response.error.body, {
                             unrecognizedObjectKeys: "passthrough",
                             allowUnrecognizedUnionMembers: true,

@@ -121,10 +121,30 @@ describe("MerchantClient", () => {
             environment: server.baseUrl,
         });
 
-        server.mockEndpoint().delete("/apple-pay/merchant-registration/id").respondWith().statusCode(200).build();
+        const rawResponseBody = {
+            id: "id",
+            tenant_id: "tenant_id",
+            merchant_identifier: "merchant_identifier",
+            created_by: "created_by",
+            created_at: "2024-01-15T09:30:00Z",
+        };
+
+        server
+            .mockEndpoint()
+            .delete("/apple-pay/merchant-registration/id")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
 
         const response = await client.applePay.merchant.delete("id");
-        expect(response).toEqual(undefined);
+        expect(response).toEqual({
+            id: "id",
+            tenantId: "tenant_id",
+            merchantIdentifier: "merchant_identifier",
+            createdBy: "created_by",
+            createdAt: new Date("2024-01-15T09:30:00.000Z"),
+        });
     });
 
     test("delete (2)", async () => {
@@ -197,6 +217,134 @@ describe("MerchantClient", () => {
         await expect(async () => {
             return await client.applePay.merchant.delete("id");
         }).rejects.toThrow(BasisTheory.NotFoundError);
+    });
+
+    test("list (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            pagination: { page_size: 1, next: "next" },
+            data: [
+                {
+                    id: "id",
+                    tenant_id: "tenant_id",
+                    merchant_identifier: "merchant_identifier",
+                    created_by: "created_by",
+                    created_at: "2024-01-15T09:30:00Z",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint({ once: false })
+            .get("/apple-pay/merchant-registration")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const expected = {
+            pagination: {
+                pageSize: 1,
+                next: "next",
+            },
+            data: [
+                {
+                    id: "id",
+                    tenantId: "tenant_id",
+                    merchantIdentifier: "merchant_identifier",
+                    createdBy: "created_by",
+                    createdAt: new Date("2024-01-15T09:30:00.000Z"),
+                },
+            ],
+        };
+        const page = await client.applePay.merchant.list({
+            start: "start",
+            size: 1,
+        });
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
+    });
+
+    test("list (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/apple-pay/merchant-registration")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.list();
+        }).rejects.toThrow(BasisTheory.BadRequestError);
+    });
+
+    test("list (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/apple-pay/merchant-registration")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.list();
+        }).rejects.toThrow(BasisTheory.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .get("/apple-pay/merchant-registration")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.applePay.merchant.list();
+        }).rejects.toThrow(BasisTheory.ForbiddenError);
     });
 
     test("create (1)", async () => {
