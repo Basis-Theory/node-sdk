@@ -440,6 +440,24 @@ describe("TokensClient", () => {
         }).rejects.toThrow(BasisTheory.NotFoundError);
     });
 
+    test("get (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new BasisTheoryClient({
+            maxRetries: 0,
+            apiKey: "test",
+            correlationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server.mockEndpoint().get("/tokens/id").respondWith().statusCode(422).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.tokens.get("id");
+        }).rejects.toThrow(BasisTheory.UnprocessableEntityError);
+    });
+
     test("delete (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new BasisTheoryClient({
