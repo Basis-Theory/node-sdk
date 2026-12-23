@@ -1,7 +1,7 @@
 import { BasisTheoryClient } from "../../src";
-import { NotFoundError, UnauthorizedError, UnprocessableEntityError } from "../../src/api";
+import { ConflictError, NotFoundError, UnauthorizedError, UnprocessableEntityError } from "../../src/api";
 import { randomUUID } from "node:crypto";
-import { Tokens } from "../../src/api/resources/tokens/client/Client";
+import type { TokensClient } from "../../src/api/resources/tokens/client/Client";
 import { Blob } from "buffer";
 
 expect.extend({
@@ -47,7 +47,7 @@ function getPrivateTestTenantClient() {
     });
 }
 
-async function createToken(client: BasisTheoryClient, cardNumber: string, requestOptions?: Tokens.IdempotentRequestOptions) {
+async function createToken(client: BasisTheoryClient, cardNumber: string, requestOptions?: TokensClient.IdempotentRequestOptions) {
     let token = await client.tokens.create({
         type: "card",
         data: {
@@ -835,12 +835,43 @@ describe('Canary', () => {
 
     it('should support idempotency headers', async () => {
         const client = getPrivateClient();
-        const idempotencyKey = randomUUID();
+        const requestOptions = { idempotencyKey: randomUUID() };
+        const cardNumber = "6011000990139424";
+        const tokenIds = new Set<string>();
 
-        const firstTokenId = await createToken(client, "6011000990139424", { idempotencyKey: idempotencyKey });
-        const secondTokenId = await createToken(client, "4242424242424242", { idempotencyKey: idempotencyKey });
+        async function createWithKey(number: string, retries = 0): Promise<string> {
+            for (let attempt = 0; ; attempt++) {
+                try {
+                    const tokenId = await createToken(client, number, requestOptions);
+                    if (!tokenId) {
+                        throw new Error("Expected a token ID");
+                    }
+                    tokenIds.add(tokenId);
+                    return tokenId;
+                } catch (err) {
+                    if (attempt >= retries || !(err instanceof ConflictError) || err.statusCode !== 409 ||
+                        (err.body as { title?: string } | undefined)?.title !== "Idempotency Key Conflict") {
+                        throw err;
+                    }
+                    await sleep(100 * 2 ** attempt);
+                }
+            }
+        }
 
-        expect(firstTokenId).toBe(secondTokenId);
+        try {
+            const firstTokenId = await createWithKey(cardNumber);
+            const replayTokenId = await createWithKey(cardNumber, 2);
+            expect(replayTokenId).toBe(firstTokenId);
+
+            await expect(createWithKey("4242424242424242")).rejects.toMatchObject({
+                statusCode: 409,
+                body: { title: "Idempotency Key Reuse" },
+            });
+        } finally {
+            for (const tokenId of tokenIds) {
+                await safeDelete("token " + tokenId, () => client.tokens.delete(tokenId));
+            }
+        }
     });
 
     it('should paginate on tokens/list v2', async () => {
