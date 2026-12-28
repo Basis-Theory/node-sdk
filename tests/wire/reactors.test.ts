@@ -189,6 +189,7 @@ describe("ReactorsClient", () => {
                 modified_at: "2024-01-15T09:30:00Z",
                 permissions: ["permissions"],
                 rules: [{}],
+                ip_allowlist: [{ cidr: "cidr" }],
             },
             created_by: "created_by",
             created_at: "2024-01-15T09:30:00Z",
@@ -261,6 +262,11 @@ describe("ReactorsClient", () => {
                 modifiedAt: new Date("2024-01-15T09:30:00.000Z"),
                 permissions: ["permissions"],
                 rules: [{}],
+                ipAllowlist: [
+                    {
+                        cidr: "cidr",
+                    },
+                ],
             },
             createdBy: "created_by",
             createdAt: new Date("2024-01-15T09:30:00.000Z"),

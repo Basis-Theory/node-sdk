@@ -4,6 +4,7 @@ import type * as BasisTheory from "../../../../../api/index.js";
 import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
 import { Application } from "../../../../types/Application.js";
+import { IpAllowlistEntry } from "../../../../types/IpAllowlistEntry.js";
 import { ProxyTransform } from "../../../../types/ProxyTransform.js";
 
 export const PatchProxyRequest: core.serialization.Schema<
@@ -25,6 +26,10 @@ export const PatchProxyRequest: core.serialization.Schema<
     application: Application.optional(),
     configuration: core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
     requireAuth: core.serialization.property("require_auth", core.serialization.boolean().optional()),
+    unauthenticatedIpAllowlist: core.serialization.property(
+        "unauthenticated_ip_allowlist",
+        core.serialization.list(IpAllowlistEntry).optional(),
+    ),
     disableDetokenization: core.serialization.property(
         "disable_detokenization",
         core.serialization.boolean().optional(),
@@ -42,6 +47,7 @@ export declare namespace PatchProxyRequest {
         application?: Application.Raw | null;
         configuration?: Record<string, string | null> | null;
         require_auth?: boolean | null;
+        unauthenticated_ip_allowlist?: IpAllowlistEntry.Raw[] | null;
         disable_detokenization?: boolean | null;
     }
 }

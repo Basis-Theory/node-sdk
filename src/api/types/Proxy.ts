@@ -12,6 +12,7 @@ export interface Proxy {
     requestReactorId?: string;
     responseReactorId?: string;
     requireAuth?: boolean;
+    unauthenticatedIpAllowlist?: BasisTheory.IpAllowlistEntry[];
     requestTransform?: BasisTheory.ProxyTransform;
     responseTransform?: BasisTheory.ProxyTransform;
     requestTransforms?: BasisTheory.ProxyTransform[];

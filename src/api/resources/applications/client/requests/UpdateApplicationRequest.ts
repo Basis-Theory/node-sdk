@@ -12,4 +12,5 @@ export interface UpdateApplicationRequest {
     name: string;
     permissions?: string[];
     rules?: BasisTheory.AccessRule[];
+    ipAllowlist?: BasisTheory.IpAllowlistEntry[];
 }

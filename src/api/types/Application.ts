@@ -15,4 +15,5 @@ export interface Application {
     modifiedAt?: Date;
     permissions?: string[];
     rules?: BasisTheory.AccessRule[];
+    ipAllowlist?: BasisTheory.IpAllowlistEntry[];
 }

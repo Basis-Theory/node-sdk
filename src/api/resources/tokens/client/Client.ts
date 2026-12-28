@@ -262,6 +262,7 @@ export class TokensClient {
      * @throws {@link BasisTheory.UnauthorizedError}
      * @throws {@link BasisTheory.ForbiddenError}
      * @throws {@link BasisTheory.NotFoundError}
+     * @throws {@link BasisTheory.UnprocessableEntityError}
      *
      * @example
      *     await client.tokens.get("id")
@@ -336,6 +337,17 @@ export class TokensClient {
                     );
                 case 404:
                     throw new BasisTheory.NotFoundError(_response.error.body, _response.rawResponse);
+                case 422:
+                    throw new BasisTheory.UnprocessableEntityError(
+                        serializers.ProblemDetails.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.BasisTheoryError({
                         statusCode: _response.error.statusCode,

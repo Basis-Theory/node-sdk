@@ -3,6 +3,7 @@
 import type * as BasisTheory from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { IpAllowlistEntry } from "./IpAllowlistEntry.js";
 import { ProxyTransform } from "./ProxyTransform.js";
 import { RequestedProxy } from "./RequestedProxy.js";
 
@@ -17,6 +18,10 @@ export const Proxy: core.serialization.ObjectSchema<serializers.Proxy.Raw, Basis
         requestReactorId: core.serialization.property("request_reactor_id", core.serialization.string().optional()),
         responseReactorId: core.serialization.property("response_reactor_id", core.serialization.string().optional()),
         requireAuth: core.serialization.property("require_auth", core.serialization.boolean().optional()),
+        unauthenticatedIpAllowlist: core.serialization.property(
+            "unauthenticated_ip_allowlist",
+            core.serialization.list(IpAllowlistEntry).optional(),
+        ),
         requestTransform: core.serialization.property("request_transform", ProxyTransform.optional()),
         responseTransform: core.serialization.property("response_transform", ProxyTransform.optional()),
         requestTransforms: core.serialization.property(
@@ -54,6 +59,7 @@ export declare namespace Proxy {
         request_reactor_id?: string | null;
         response_reactor_id?: string | null;
         require_auth?: boolean | null;
+        unauthenticated_ip_allowlist?: IpAllowlistEntry.Raw[] | null;
         request_transform?: ProxyTransform.Raw | null;
         response_transform?: ProxyTransform.Raw | null;
         request_transforms?: ProxyTransform.Raw[] | null;

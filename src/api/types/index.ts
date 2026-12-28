@@ -120,6 +120,7 @@ export * from "./InstructionListPagination.js";
 export * from "./InstructionStatus.js";
 export * from "./InstructionType.js";
 export * from "./IntermediateSigningKey.js";
+export * from "./IpAllowlistEntry.js";
 export * from "./Log.js";
 export * from "./LogEntityType.js";
 export * from "./LogPaginatedList.js";

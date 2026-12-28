@@ -21,5 +21,6 @@ export interface UpdateProxyRequest {
     application?: BasisTheory.Application;
     configuration?: Record<string, string>;
     requireAuth?: boolean;
+    unauthenticatedIpAllowlist?: BasisTheory.IpAllowlistEntry[];
     disableDetokenization?: boolean;
 }
