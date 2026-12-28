@@ -21,6 +21,7 @@ export interface Proxy {
     configuration?: Record<string, string>;
     proxyHost?: string;
     timeout?: number;
+    /** When true, expressions in the request body and request headers are forwarded as literal text. */
     disableDetokenization?: boolean;
     clientCertificate?: string;
     requested?: BasisTheory.RequestedProxy;
