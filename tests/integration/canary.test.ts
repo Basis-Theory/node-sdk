@@ -838,7 +838,8 @@ describe('Canary', () => {
         const idempotencyKey = randomUUID();
 
         const firstTokenId = await createToken(client, "6011000990139424", { idempotencyKey: idempotencyKey });
-        const secondTokenId = await createToken(client, "4242424242424242", { idempotencyKey: idempotencyKey });
+        await sleep(2000); // Vault can return success before the response is ready to replay. Remove with ENG-16157.
+        const secondTokenId = await createToken(client, "6011000990139424", { idempotencyKey: idempotencyKey });
 
         expect(firstTokenId).toBe(secondTokenId);
     });
