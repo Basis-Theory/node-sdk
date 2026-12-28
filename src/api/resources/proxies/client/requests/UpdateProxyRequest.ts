@@ -22,5 +22,6 @@ export interface UpdateProxyRequest {
     configuration?: Record<string, string>;
     requireAuth?: boolean;
     unauthenticatedIpAllowlist?: BasisTheory.IpAllowlistEntry[];
+    /** When true, expressions in the request body and request headers are forwarded as literal text. When omitted, a Proxy that changes to require_auth false gets true, a Proxy that already has require_auth false keeps its current value, and any other Proxy gets false. */
     disableDetokenization?: boolean;
 }
