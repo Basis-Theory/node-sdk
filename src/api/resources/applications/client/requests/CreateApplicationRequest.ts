@@ -14,5 +14,6 @@ export interface CreateApplicationRequest {
     type: string;
     permissions?: string[];
     rules?: BasisTheory.AccessRule[];
+    ipAllowlist?: BasisTheory.IpAllowlistEntry[];
     createKey?: boolean;
 }

@@ -29,6 +29,7 @@ describe("ApplicationsClient", () => {
                     modified_at: "2024-01-15T09:30:00Z",
                     permissions: ["permissions"],
                     rules: [{}],
+                    ip_allowlist: [{ cidr: "cidr" }],
                 },
             ],
         };
@@ -62,6 +63,11 @@ describe("ApplicationsClient", () => {
                     modifiedAt: new Date("2024-01-15T09:30:00.000Z"),
                     permissions: ["permissions"],
                     rules: [{}],
+                    ipAllowlist: [
+                        {
+                            cidr: "cidr",
+                        },
+                    ],
                 },
             ],
         };
@@ -189,6 +195,7 @@ describe("ApplicationsClient", () => {
                     permissions: ["permissions"],
                 },
             ],
+            ip_allowlist: [{ cidr: "cidr", description: "description" }],
         };
 
         server.mockEndpoint().get("/applications/id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
@@ -221,6 +228,12 @@ describe("ApplicationsClient", () => {
                     transform: "transform",
                     conditions: [{}],
                     permissions: ["permissions"],
+                },
+            ],
+            ipAllowlist: [
+                {
+                    cidr: "cidr",
+                    description: "description",
                 },
             ],
         });
@@ -405,6 +418,7 @@ describe("ApplicationsClient", () => {
                     permissions: ["permissions"],
                 },
             ],
+            ip_allowlist: [{ cidr: "cidr", description: "description" }],
         };
 
         server.mockEndpoint().get("/applications/key").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
@@ -437,6 +451,12 @@ describe("ApplicationsClient", () => {
                     transform: "transform",
                     conditions: [{}],
                     permissions: ["permissions"],
+                },
+            ],
+            ipAllowlist: [
+                {
+                    cidr: "cidr",
+                    description: "description",
                 },
             ],
         });

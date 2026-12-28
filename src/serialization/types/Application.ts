@@ -5,6 +5,7 @@ import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { AccessRule } from "./AccessRule.js";
 import { ApplicationKey } from "./ApplicationKey.js";
+import { IpAllowlistEntry } from "./IpAllowlistEntry.js";
 
 export const Application: core.serialization.ObjectSchema<serializers.Application.Raw, BasisTheory.Application> =
     core.serialization.object({
@@ -20,6 +21,7 @@ export const Application: core.serialization.ObjectSchema<serializers.Applicatio
         modifiedAt: core.serialization.property("modified_at", core.serialization.date().optional()),
         permissions: core.serialization.list(core.serialization.string()).optional(),
         rules: core.serialization.list(AccessRule).optional(),
+        ipAllowlist: core.serialization.property("ip_allowlist", core.serialization.list(IpAllowlistEntry).optional()),
     });
 
 export declare namespace Application {
@@ -36,5 +38,6 @@ export declare namespace Application {
         modified_at?: string | null;
         permissions?: string[] | null;
         rules?: AccessRule.Raw[] | null;
+        ip_allowlist?: IpAllowlistEntry.Raw[] | null;
     }
 }

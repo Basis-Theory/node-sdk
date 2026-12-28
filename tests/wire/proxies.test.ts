@@ -27,6 +27,7 @@ describe("ProxiesClient", () => {
                     request_reactor_id: "request_reactor_id",
                     response_reactor_id: "response_reactor_id",
                     require_auth: true,
+                    unauthenticated_ip_allowlist: [{ cidr: "cidr" }],
                     request_transforms: [{}],
                     response_transforms: [{}],
                     application_id: "application_id",
@@ -69,6 +70,11 @@ describe("ProxiesClient", () => {
                     requestReactorId: "request_reactor_id",
                     responseReactorId: "response_reactor_id",
                     requireAuth: true,
+                    unauthenticatedIpAllowlist: [
+                        {
+                            cidr: "cidr",
+                        },
+                    ],
                     requestTransforms: [{}],
                     responseTransforms: [{}],
                     applicationId: "application_id",
@@ -188,6 +194,7 @@ describe("ProxiesClient", () => {
             request_reactor_id: "request_reactor_id",
             response_reactor_id: "response_reactor_id",
             require_auth: true,
+            unauthenticated_ip_allowlist: [{ cidr: "cidr", description: "description" }],
             request_transform: {
                 type: "type",
                 code: "code",
@@ -258,6 +265,12 @@ describe("ProxiesClient", () => {
             requestReactorId: "request_reactor_id",
             responseReactorId: "response_reactor_id",
             requireAuth: true,
+            unauthenticatedIpAllowlist: [
+                {
+                    cidr: "cidr",
+                    description: "description",
+                },
+            ],
             requestTransform: {
                 type: "type",
                 code: "code",

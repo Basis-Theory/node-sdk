@@ -4,6 +4,7 @@ import type * as BasisTheory from "../../../../../api/index.js";
 import * as core from "../../../../../core/index.js";
 import type * as serializers from "../../../../index.js";
 import { AccessRule } from "../../../../types/AccessRule.js";
+import { IpAllowlistEntry } from "../../../../types/IpAllowlistEntry.js";
 
 export const UpdateApplicationRequest: core.serialization.Schema<
     serializers.UpdateApplicationRequest.Raw,
@@ -12,6 +13,7 @@ export const UpdateApplicationRequest: core.serialization.Schema<
     name: core.serialization.string(),
     permissions: core.serialization.list(core.serialization.string()).optional(),
     rules: core.serialization.list(AccessRule).optional(),
+    ipAllowlist: core.serialization.property("ip_allowlist", core.serialization.list(IpAllowlistEntry).optional()),
 });
 
 export declare namespace UpdateApplicationRequest {
@@ -19,5 +21,6 @@ export declare namespace UpdateApplicationRequest {
         name: string;
         permissions?: string[] | null;
         rules?: AccessRule.Raw[] | null;
+        ip_allowlist?: IpAllowlistEntry.Raw[] | null;
     }
 }
